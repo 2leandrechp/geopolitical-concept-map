@@ -1,0 +1,10 @@
+# Environment variables
+.env
+.env.local
+
+# OS & Editor
+.DS_Store
+__pycache__/
+*.pyc
+.vscode/
+.idea/

@@ -1,0 +1,854 @@
+{
+  "topic": "Russie, Arctic, LNG-2",
+  "summary": "Carte conceptuelle systémique fidèle au tableau blanc : géopolitique du projet gazier russe Arctic LNG-2 face aux sanctions occidentales, aux stratégies de contournement (Chine, EAU, Panama, flottes fantômes), à la dépendance technologique et à la concurrence mondiale sur le marché du gaz.",
+  "nodes": [
+    {
+      "id": "aide",
+      "label": "Aide",
+      "category": "Enjeu",
+      "description": "Soutien financier, diplomatique ou matériel apporté aux projets et acteurs visés par les pressions occidentales.",
+      "x": 430,
+      "y": 310
+    },
+    {
+      "id": "entreprises",
+      "label": "Entreprises Jap, Fr, chinoises",
+      "category": "Acteur",
+      "description": "Partenaires industriels et énergétiques japonais, français et chinois impliqués dans les projets GNL russes.",
+      "x": 960,
+      "y": 140
+    },
+    {
+      "id": "financement",
+      "label": "Financement",
+      "category": "Ressource",
+      "description": "Capitaux et crédits nécessaires à la construction et à l'exploitation des infrastructures gazières arctiques.",
+      "x": 960,
+      "y": 310
+    },
+    {
+      "id": "russie",
+      "label": "Russie",
+      "category": "Acteur",
+      "description": "État russe, acteur central pilotant la stratégie gazière arctique, les alliances (BRICS+, OPEP+) et la confrontation géopolitique.",
+      "x": 1420,
+      "y": 210
+    },
+    {
+      "id": "fin_monopoles",
+      "label": "Fin des monopoles",
+      "category": "Institution",
+      "description": "Ouverture réglementaire mettant fin au monopole exclusif de Gazprom sur les exportations de gaz et de GNL.",
+      "x": 2180,
+      "y": 140
+    },
+    {
+      "id": "usa",
+      "label": "USA",
+      "category": "Acteur",
+      "description": "États-Unis, moteur des sanctions extraterritoriales, des menaces commerciales et concurrent stratégique sur le marché du GNL.",
+      "x": 430,
+      "y": 560
+    },
+    {
+      "id": "brics",
+      "label": "BRICS+",
+      "category": "Institution",
+      "description": "Bloc géoéconomique élargi offrant des canaux financiers, commerciaux et diplomatiques alternatifs aux circuits occidentaux.",
+      "x": 1150,
+      "y": 400
+    },
+    {
+      "id": "yamal",
+      "label": "Yamal LNG",
+      "category": "Ressource",
+      "description": "Premier méga-projet de gaz naturel liquéfié en Arctique russe porté par Novatek, ayant servi de modèle à Arctic LNG-2.",
+      "x": 1710,
+      "y": 400
+    },
+    {
+      "id": "novatek",
+      "label": "Apparition de Novatek",
+      "category": "Acteur",
+      "description": "Émergence du producteur gazier indépendant Novatek suite à la fin des monopoles, promoteur de Yamal LNG et Arctic LNG-2.",
+      "x": 1960,
+      "y": 280
+    },
+    {
+      "id": "gazprom",
+      "label": "Gazprom",
+      "category": "Acteur",
+      "description": "Géant gazier public russe historique, pilier de la rente gazière et concurrencé par l'essor de Novatek.",
+      "x": 2060,
+      "y": 480
+    },
+    {
+      "id": "chine",
+      "label": "Chine",
+      "category": "Acteur",
+      "description": "Puissance partenaire et acheteuse clé assurant financement, débouchés et influence au sein des BRICS+ et via ses majors.",
+      "x": 940,
+      "y": 560
+    },
+    {
+      "id": "tension_terr",
+      "label": "Tension territoriale",
+      "category": "Tension",
+      "description": "Rivalités géopolitiques autour des zones stratégiques et passages maritimes (dont le canal de Panama).",
+      "x": 700,
+      "y": 650
+    },
+    {
+      "id": "arctic_lng2",
+      "label": "Russie, Arctic, LNG-2",
+      "category": "Ressource",
+      "description": "Projet stratégique russe de liquéfaction de gaz naturel en Arctique, cœur des enjeux de sanctions et de contournement.",
+      "x": 1420,
+      "y": 520
+    },
+    {
+      "id": "opep",
+      "label": "OPEP+",
+      "category": "Institution",
+      "description": "Coalition élargie de pays producteurs d'hydrocarbures coordonnant les stratégies énergétiques avec la Russie et les EAU.",
+      "x": 1800,
+      "y": 610
+    },
+    {
+      "id": "panama",
+      "label": "Panama",
+      "category": "Espace",
+      "description": "Nœud maritime stratégique et juridiction d'immatriculation utilisée pour des sociétés écrans et pavillons de complaisance.",
+      "x": 670,
+      "y": 830
+    },
+    {
+      "id": "eau",
+      "label": "EAU",
+      "category": "Espace",
+      "description": "Émirats arabes unis, plateforme financière et logistique clé abritant des sociétés écrans et membre de l'OPEP+.",
+      "x": 900,
+      "y": 760
+    },
+    {
+      "id": "cnpc",
+      "label": "CNPC / CNOOC",
+      "category": "Acteur",
+      "description": "Compagnies pétrolières et gazières publiques chinoises associées aux projets arctiques et au transport maritime.",
+      "x": 1180,
+      "y": 710
+    },
+    {
+      "id": "predominance",
+      "label": "Prédominance au sein des Ressources naturelles",
+      "category": "Enjeu",
+      "description": "Contrôle et poids dominant sur les réserves et flux d'hydrocarbures mondiaux.",
+      "x": 2080,
+      "y": 740
+    },
+    {
+      "id": "menace",
+      "label": "Menace",
+      "category": "Tension",
+      "description": "Avertissements politiques, économiques et mesures coercitives brandis pour dissuader les partenaires de la Russie.",
+      "x": 200,
+      "y": 880
+    },
+    {
+      "id": "sanctions",
+      "label": "Sanctions",
+      "category": "Tension",
+      "description": "Mesures restrictives financières, technologiques et commerciales visant à bloquer Arctic LNG-2 et l'économie russe.",
+      "x": 450,
+      "y": 880
+    },
+    {
+      "id": "societes_ecran",
+      "label": "Sociétés écran",
+      "category": "Institution",
+      "description": "Entités juridiques opaques domiciliées notamment au Panama et aux EAU pour masquer les bénéficiaires réels.",
+      "x": 850,
+      "y": 980
+    },
+    {
+      "id": "flottes_fantome",
+      "label": "Flottes fantôme",
+      "category": "Ressource",
+      "description": "Navires méthaniers et pétroliers opérant hors des circuits d'assurance et de suivi occidentaux pour transporter le gaz russe.",
+      "x": 1190,
+      "y": 955
+    },
+    {
+      "id": "itech",
+      "label": "I tech",
+      "category": "Enjeu",
+      "description": "Technologies critiques de liquéfaction, équipements industriels de pointe et savoir-faire d'ingénierie gazière.",
+      "x": 1410,
+      "y": 860
+    },
+    {
+      "id": "qatar",
+      "label": "Qatar",
+      "category": "Acteur",
+      "description": "Exportateur majeur de GNL, acteur central de l'offre mondiale et concurrent direct sur le marché du gaz.",
+      "x": 1620,
+      "y": 970
+    },
+    {
+      "id": "concurrence_gaz",
+      "label": "Concurrence sur le marché du gaz",
+      "category": "Enjeu",
+      "description": "Rivalité commerciale et géopolitique pour les parts de marché mondiales du gaz naturel et du GNL.",
+      "x": 1910,
+      "y": 1010
+    },
+    {
+      "id": "guerre_ukraine",
+      "label": "Guerre en Ukraine",
+      "category": "Tension",
+      "description": "Conflit armé majeur déclenchant la rupture énergétique avec l'Europe et le durcissement des sanctions.",
+      "x": 2280,
+      "y": 950
+    },
+    {
+      "id": "asphyxie",
+      "label": "Asphyxie éco et pol",
+      "category": "Tension",
+      "description": "Étouffement économique et isolement politique recherchés par les sanctions et répercutés sur l'équilibre énergétique.",
+      "x": 450,
+      "y": 1110
+    },
+    {
+      "id": "contournement",
+      "label": "Contournement sanction",
+      "category": "Enjeu",
+      "description": "Ensemble des dispositifs financiers, juridiques, maritimes et technologiques déployés pour déjouer les sanctions.",
+      "x": 1000,
+      "y": 1180
+    },
+    {
+      "id": "dep_tech",
+      "label": "Dépendance tech",
+      "category": "Tension",
+      "description": "Vulnérabilité industrielle liée au besoin d'équipements et de licences technologiques occidentaux.",
+      "x": 1410,
+      "y": 1060
+    },
+    {
+      "id": "linde",
+      "label": "Linde",
+      "category": "Acteur",
+      "description": "Groupe industriel d'ingénierie fournissant des technologies critiques de liquéfaction gazière.",
+      "x": 1280,
+      "y": 1240
+    },
+    {
+      "id": "total",
+      "label": "Total",
+      "category": "Acteur",
+      "description": "Major énergétique française historiquement actionnaire et partenaire technologique des projets GNL arctiques.",
+      "x": 1540,
+      "y": 1240
+    },
+    {
+      "id": "guerre_froide",
+      "label": "Suite Guerre Froide",
+      "category": "Tension",
+      "description": "Héritage structurel de la rivalité Est-Ouest entre États-Unis et Russie structurant encore les rapports de force.",
+      "x": 2230,
+      "y": 1250
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "entreprises",
+      "target": "financement",
+      "label": "apportent du",
+      "direction": "to",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e2",
+      "source": "sanctions",
+      "target": "entreprises",
+      "label": "dissuadent / bloquent les",
+      "direction": "to",
+      "color": "blue",
+      "type": "tension",
+      "cubic": [-520, -680, -760, -110],
+      "labelT": 0.44
+    },
+    {
+      "id": "e3",
+      "source": "aide",
+      "target": "financement",
+      "label": "complète / conditionne le",
+      "direction": "both",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e4",
+      "source": "usa",
+      "target": "aide",
+      "label": "s'opposent à (contre)",
+      "direction": "to",
+      "color": "blue",
+      "type": "tension",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e5",
+      "source": "chine",
+      "target": "aide",
+      "label": "soutient",
+      "direction": "to",
+      "color": "red",
+      "type": "flux",
+      "curve": -25,
+      "labelT": 0.52
+    },
+    {
+      "id": "e6",
+      "source": "chine",
+      "target": "financement",
+      "label": "assure le",
+      "direction": "to",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e7",
+      "source": "sanctions",
+      "target": "financement",
+      "label": "freinent / coupent le",
+      "direction": "both",
+      "color": "blue",
+      "type": "tension",
+      "curve": 80,
+      "labelT": 0.45
+    },
+    {
+      "id": "e8",
+      "source": "usa",
+      "target": "sanctions",
+      "label": "imposent des",
+      "direction": "to",
+      "color": "blue",
+      "type": "controle",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e9",
+      "source": "usa",
+      "target": "menace",
+      "label": "brandissent la",
+      "direction": "to",
+      "color": "red",
+      "type": "tension",
+      "curve": 35,
+      "labelT": 0.52
+    },
+    {
+      "id": "e10",
+      "source": "menace",
+      "target": "sanctions",
+      "label": "débouche sur des",
+      "direction": "to",
+      "color": "blue",
+      "type": "tension",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e11",
+      "source": "sanctions",
+      "target": "asphyxie",
+      "label": "visent / provoquent",
+      "direction": "both",
+      "color": "blue",
+      "type": "tension",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e12",
+      "source": "sanctions",
+      "target": "contournement",
+      "label": "suscitent le",
+      "direction": "to",
+      "color": "blue",
+      "type": "tension",
+      "curve": 35,
+      "labelT": 0.5
+    },
+    {
+      "id": "e13",
+      "source": "tension_terr",
+      "target": "usa",
+      "label": "alimente la rivalité avec les",
+      "direction": "to",
+      "color": "red",
+      "type": "tension",
+      "curve": 0,
+      "labelT": 0.48
+    },
+    {
+      "id": "e14",
+      "source": "chine",
+      "target": "tension_terr",
+      "label": "attise / subit",
+      "direction": "both",
+      "color": "blue",
+      "type": "tension",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e15",
+      "source": "tension_terr",
+      "target": "panama",
+      "label": "enjeu maritime (Panama)",
+      "direction": "both",
+      "color": "blue",
+      "type": "tension",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e16",
+      "source": "panama",
+      "target": "societes_ecran",
+      "label": "héberge des",
+      "direction": "to",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e17",
+      "source": "eau",
+      "target": "societes_ecran",
+      "label": "abritent des",
+      "direction": "to",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e18",
+      "source": "societes_ecran",
+      "target": "flottes_fantome",
+      "label": "opèrent / dissimulent les",
+      "direction": "to",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e19",
+      "source": "flottes_fantome",
+      "target": "contournement",
+      "label": "permettent le",
+      "direction": "both",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e20",
+      "source": "cnpc",
+      "target": "flottes_fantome",
+      "label": "recourent aux",
+      "direction": "both",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e21",
+      "source": "chine",
+      "target": "cnpc",
+      "label": "pilote / contrôle",
+      "direction": "both",
+      "color": "blue",
+      "type": "controle",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e22",
+      "source": "chine",
+      "target": "brics",
+      "label": "influence / contrôle",
+      "direction": "to",
+      "color": "blue",
+      "type": "controle",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e23",
+      "source": "brics",
+      "target": "contournement",
+      "label": "facilitent le",
+      "direction": "both",
+      "color": "red",
+      "type": "flux",
+      "curve": 115,
+      "labelT": 0.45
+    },
+    {
+      "id": "e24",
+      "source": "russie",
+      "target": "brics",
+      "label": "s'appuie sur les",
+      "direction": "to",
+      "color": "blue",
+      "type": "controle",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e25",
+      "source": "russie",
+      "target": "arctic_lng2",
+      "label": "pilote le projet",
+      "direction": "to",
+      "color": "red",
+      "type": "controle",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e26",
+      "source": "russie",
+      "target": "novatek",
+      "label": "contrôle",
+      "direction": "to",
+      "color": "blue",
+      "type": "controle",
+      "curve": -35,
+      "labelT": 0.5
+    },
+    {
+      "id": "e27",
+      "source": "russie",
+      "target": "gazprom",
+      "label": "s'appuie sur",
+      "direction": "to",
+      "color": "red",
+      "type": "controle",
+      "curve": -30,
+      "labelT": 0.36
+    },
+    {
+      "id": "e28",
+      "source": "russie",
+      "target": "opep",
+      "label": "coopère au sein de l'",
+      "direction": "to",
+      "color": "red",
+      "type": "flux",
+      "curve": 135,
+      "labelT": 0.72
+    },
+    {
+      "id": "e29",
+      "source": "fin_monopoles",
+      "target": "novatek",
+      "label": "permet (fin monopole Gazprom)",
+      "direction": "to",
+      "color": "blue",
+      "type": "controle",
+      "curve": -30,
+      "labelT": 0.5
+    },
+    {
+      "id": "e30",
+      "source": "novatek",
+      "target": "yamal",
+      "label": "crée / lance",
+      "direction": "to",
+      "color": "blue",
+      "type": "controle",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e31",
+      "source": "novatek",
+      "target": "gazprom",
+      "label": "concurrence / brise le monopole de",
+      "direction": "both",
+      "color": "blue",
+      "type": "tension",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e32",
+      "source": "novatek",
+      "target": "cnpc",
+      "label": "s'associe avec",
+      "direction": "to",
+      "color": "blue",
+      "type": "flux",
+      "curve": -160,
+      "labelT": 0.45
+    },
+    {
+      "id": "e33",
+      "source": "yamal",
+      "target": "arctic_lng2",
+      "label": "préfigure / sert de modèle à",
+      "direction": "both",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e34",
+      "source": "arctic_lng2",
+      "target": "itech",
+      "label": "dépend de",
+      "direction": "both",
+      "color": "red",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e35",
+      "source": "contournement",
+      "target": "itech",
+      "label": "vise l'accès à",
+      "direction": "both",
+      "color": "red",
+      "type": "flux",
+      "curve": 25,
+      "labelT": 0.5
+    },
+    {
+      "id": "e36",
+      "source": "itech",
+      "target": "dep_tech",
+      "label": "engendre une",
+      "direction": "both",
+      "color": "blue",
+      "type": "tension",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e37",
+      "source": "dep_tech",
+      "target": "linde",
+      "label": "vis-à-vis de",
+      "direction": "both",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e38",
+      "source": "dep_tech",
+      "target": "total",
+      "label": "vis-à-vis de",
+      "direction": "both",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e39",
+      "source": "itech",
+      "target": "concurrence_gaz",
+      "label": "conditionne la",
+      "direction": "both",
+      "color": "blue",
+      "type": "flux",
+      "curve": -120,
+      "labelT": 0.5
+    },
+    {
+      "id": "e40",
+      "source": "arctic_lng2",
+      "target": "concurrence_gaz",
+      "label": "intensifie la",
+      "direction": "to",
+      "color": "red",
+      "type": "tension",
+      "curve": -85,
+      "labelT": 0.52
+    },
+    {
+      "id": "e41",
+      "source": "opep",
+      "target": "eau",
+      "label": "inclut / coordonne",
+      "direction": "to",
+      "color": "blue",
+      "type": "controle",
+      "curve": -155,
+      "labelT": 0.52
+    },
+    {
+      "id": "e42",
+      "source": "qatar",
+      "target": "opep",
+      "label": "interagit avec l'",
+      "direction": "to",
+      "color": "red",
+      "type": "flux",
+      "curve": -55,
+      "labelT": 0.52
+    },
+    {
+      "id": "e43",
+      "source": "qatar",
+      "target": "concurrence_gaz",
+      "label": "acteur majeur de la",
+      "direction": "both",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e44",
+      "source": "predominance",
+      "target": "gazprom",
+      "label": "renforce la puissance de",
+      "direction": "to",
+      "color": "blue",
+      "type": "controle",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e45",
+      "source": "predominance",
+      "target": "concurrence_gaz",
+      "label": "façonne la",
+      "direction": "to",
+      "color": "blue",
+      "type": "flux",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e46",
+      "source": "arctic_lng2",
+      "target": "predominance",
+      "label": "consolide la",
+      "direction": "to",
+      "color": "red",
+      "type": "controle",
+      "curve": 95,
+      "labelT": 0.52
+    },
+    {
+      "id": "e47",
+      "source": "guerre_ukraine",
+      "target": "guerre_froide",
+      "label": "s'inscrit dans la",
+      "direction": "both",
+      "color": "blue",
+      "type": "tension",
+      "curve": -45,
+      "labelT": 0.5
+    },
+    {
+      "id": "e48",
+      "source": "guerre_ukraine",
+      "target": "concurrence_gaz",
+      "label": "bouleverse la",
+      "direction": "to",
+      "color": "blue",
+      "type": "tension",
+      "curve": -75,
+      "labelT": 0.48
+    },
+    {
+      "id": "e49",
+      "source": "guerre_froide",
+      "target": "concurrence_gaz",
+      "label": "structure la",
+      "direction": "to",
+      "color": "blue",
+      "type": "tension",
+      "curve": 0,
+      "labelT": 0.5
+    },
+    {
+      "id": "e50",
+      "source": "asphyxie",
+      "target": "concurrence_gaz",
+      "label": "reconfigure la",
+      "direction": "to",
+      "color": "blue",
+      "type": "tension",
+      "curve": 600,
+      "labelT": 0.44
+    },
+    {
+      "id": "e51",
+      "source": "usa",
+      "target": "guerre_froide",
+      "label": "rivalité héritée de la",
+      "direction": "both",
+      "color": "red",
+      "type": "tension",
+      "cubic": [-680, 980, -240, 520],
+      "labelT": 0.5
+    },
+    {
+      "id": "e52",
+      "source": "guerre_froide",
+      "target": "russie",
+      "label": "nourrit la confrontation avec la",
+      "direction": "both",
+      "color": "red",
+      "type": "tension",
+      "cubic": [440, -160, 1280, -340],
+      "labelT": 0.5
+    },
+    {
+      "id": "e53",
+      "source": "usa",
+      "target": "concurrence_gaz",
+      "label": "utilisent le levier énergétique dans la",
+      "direction": "to",
+      "color": "red",
+      "type": "tension",
+      "cubic": [-680, 960, -140, 620],
+      "labelT": 0.72
+    }
+  ],
+  "metrics": {
+    "nodesCount": 32,
+    "edgesCount": 53,
+    "bidirectionalCount": 19,
+    "blueEdgesCount": 40,
+    "redEdgesCount": 13
+  }
+}

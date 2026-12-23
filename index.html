@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Générateur de Carte Conceptuelle Géopolitique (Système Fermé)</title>
+  <meta name="description" content="Outil de génération de cartes conceptuelles fermées selon Joseph Novak pour la géopolitique et l'analyse stratégique via DeepSeek IA.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Vis Network (Local Fast Graph Engine) -->
+  <script type="text/javascript" src="vis-network.min.js"></script>
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Carte Conceptuelle Systémique</h1>
+          <p class="brand-subtitle">Modélisation en système fermé (Joseph Novak) • Minimum 30 concepts interconnectés</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-toggle-settings" class="btn-icon" title="Paramètres de l'API">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Paramètres</span>
+        </button>
+
+        <button id="btn-toggle-history" class="btn-icon" title="Historique des cartes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Historique</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Control Bar & Search -->
+    <section class="control-section">
+      <div class="search-box-card">
+        <form id="form-generate" class="generate-form">
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input 
+              type="text" 
+              id="input-topic" 
+              placeholder="Entrez un mot ou un sujet géopolitique (ex: Détroit d'Ormuz, Taïwan, Canal de Suez, Guerre de l'eau)..." 
+              autocomplete="off"
+              required
+            />
+            <button type="submit" id="btn-submit" class="btn-primary">
+              <span class="btn-text">Générer la carte conceptuelle</span>
+              <span class="btn-spinner" style="display: none;"></span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Presets -->
+        <div class="presets-container">
+          <span class="presets-label">Sujets suggérés :</span>
+          <div class="presets-list">
+            <button class="preset-pill" data-topic="Détroit d'Ormuz">Détroit d'Ormuz</button>
+            <button class="preset-pill" data-topic="Semi-conducteurs & Taïwan">Semi-conducteurs & Taïwan</button>
+            <button class="preset-pill" data-topic="Géopolitique de l'Arctique">Géopolitique de l'Arctique</button>
+            <button class="preset-pill" data-topic="Guerre de l'eau dans le bassin du Nil">Bassin du Nil</button>
+            <button class="preset-pill" data-topic="Terres rares et transition énergétique">Terres rares</button>
+            <button class="preset-pill" data-topic="Hégémonie du dollar et BRICS">Dédollarisation & BRICS</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      
+      <!-- Graph Canvas Container -->
+      <div class="canvas-panel">
+        
+        <!-- Live Metrics Bar -->
+        <div class="metrics-bar" id="metrics-bar">
+          <div class="metrics-stat-cards">
+            <div class="metric-card">
+              <span class="metric-label">Concepts (Nœuds)</span>
+              <div class="metric-value-row">
+                <span class="metric-value" id="val-nodes">0</span>
+                <span class="metric-badge" id="badge-nodes">Objectif ≥ 30</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <span class="metric-label">Propositions (Flèches)</span>
+              <div class="metric-value-row">
+                <span class="metric-value" id="val-edges">0</span>
+                <span class="metric-badge info">Verbes actifs</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <span class="metric-label">Boucles de rétroaction</span>
+              <div class="metric-value-row">
+                <span class="metric-value" id="val-loops">0</span>
+                <span class="metric-badge success">Système fermé</span>
+              </div>
+            </div>
+
+            <div class="metric-card">
+              <span class="metric-label">Densité relationnelle</span>
+              <div class="metric-value-row">
+                <span class="metric-value" id="val-density">0.00</span>
+                <span class="metric-badge">Interconnexion</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-card summary-card" id="summary-card" style="display: none;">
+            <div class="summary-header-row">
+              <span class="summary-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                Synthèse systémique du réseau
+              </span>
+            </div>
+            <p class="summary-text" id="summary-text"></p>
+          </div>
+        </div>
+
+        <!-- Canvas Viewport with Centered Topic Header -->
+        <div class="canvas-viewport" id="canvas-viewport">
+          
+          <!-- Floating Centered Title on Canvas -->
+          <div class="canvas-topic-header" id="canvas-topic-header" style="display: none;">
+            <div class="canvas-topic-pill">
+              <span class="canvas-topic-icon">🎯</span>
+              <span class="canvas-topic-badge-text">Sujet Central de la Carte</span>
+            </div>
+            <h2 class="canvas-topic-title" id="canvas-topic-title"></h2>
+          </div>
+
+          <!-- Canvas Toolbar -->
+          <div class="canvas-toolbar">
+            <div class="toolbar-group">
+              <div class="search-node-wrapper">
+                <input type="text" id="input-search-node" placeholder="Rechercher un concept..." />
+                <button id="btn-clear-search" title="Effacer la recherche">×</button>
+              </div>
+            </div>
+
+            <div class="toolbar-divider"></div>
+
+            <div class="toolbar-group">
+              <button id="btn-toggle-physics" class="tool-btn" title="Activer / Figer la physique des forces">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+                <span>Physique</span>
+              </button>
+
+              <button id="btn-highlight-loops" class="tool-btn" title="Mettre en valeur les boucles et cycles du système fermé">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                <span>Boucles fermées</span>
+              </button>
+
+              <button id="btn-reset-zoom" class="tool-btn" title="Recadrer la carte (Zoom to fit)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  <line x1="11" y1="8" x2="11" y2="14"></line>
+                  <line x1="8" y1="11" x2="14" y2="11"></line>
+                </svg>
+                <span>Centrer</span>
+              </button>
+            </div>
+
+            <div class="toolbar-divider"></div>
+
+            <!-- Export Dropdown -->
+            <div class="toolbar-group export-dropdown-wrapper">
+              <button id="btn-export-menu" class="tool-btn primary" title="Exporter la carte conceptuelle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Exporter</span>
+              </button>
+
+              <div class="export-menu" id="export-menu" style="display: none;">
+                <button id="export-csv-propositions">
+                  <span class="export-icon">📊</span>
+                  <div class="export-desc">
+                    <strong>CSV des Connexions (Propositions)</strong>
+                    <small>Source, Verbe/Prédicat, Cible, Catégories</small>
+                  </div>
+                </button>
+                <button id="export-csv-concepts">
+                  <span class="export-icon">📑</span>
+                  <div class="export-desc">
+                    <strong>CSV des Concepts (Nœuds)</strong>
+                    <small>ID, Libellé, Catégorie, Définition</small>
+                  </div>
+                </button>
+                <button id="export-json">
+                  <span class="export-icon">📦</span>
+                  <div class="export-desc">
+                    <strong>JSON Complet (Format Novak)</strong>
+                    <small>Structure brute réutilisable</small>
+                  </div>
+                </button>
+                <button id="export-png">
+                  <span class="export-icon">🖼️</span>
+                  <div class="export-desc">
+                    <strong>Image Haute Définition (PNG)</strong>
+                    <small>Capture pour rapports et présentations</small>
+                  </div>
+                </button>
+                <button id="export-mermaid">
+                  <span class="export-icon">🧜‍♂️</span>
+                  <div class="export-desc">
+                    <strong>Diagramme Mermaid / Markdown</strong>
+                    <small>Pour Obsidian, Notion ou doc</small>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Categories Legend -->
+          <div class="legend-panel">
+            <span class="legend-title">Légende sémantique :</span>
+            <div class="legend-items">
+              <span class="legend-item" data-cat="Acteur"><i class="dot cat-acteur"></i> Acteur / État</span>
+              <span class="legend-item" data-cat="Espace"><i class="dot cat-espace"></i> Espace / Chokepoint</span>
+              <span class="legend-item" data-cat="Ressource"><i class="dot cat-ressource"></i> Ressource / Flux</span>
+              <span class="legend-item" data-cat="Tension"><i class="dot cat-tension"></i> Tension / Conflit</span>
+              <span class="legend-item" data-cat="Institution"><i class="dot cat-institution"></i> Institution / Accord</span>
+              <span class="legend-item" data-cat="Enjeu"><i class="dot cat-enjeu"></i> Enjeu systémique</span>
+            </div>
+          </div>
+
+          <!-- The Vis Network Interactive Graph Container -->
+          <div id="network-container" class="network-container">
+            <!-- Placeholder when no graph loaded -->
+            <div class="empty-state" id="empty-state">
+              <div class="empty-icon">🕸️</div>
+              <h2>Prêt à générer votre Carte Conceptuelle</h2>
+              <p>Saisissez un mot-clé ci-dessus (ou cliquez sur un sujet suggéré) pour concevoir un <strong>système fermé</strong> d'au moins 30 concepts interconnectés par des propositions actives via DeepSeek.</p>
+              <div class="novak-rule-box">
+                <strong>Rappel méthodologique (Joseph Novak) :</strong>
+                <div class="novak-rule-grid">
+                  <div><span>✓</span> Système fermé & boucles causales</div>
+                  <div><span>✓</span> Flèches orientées avec verbes prédicatifs</div>
+                  <div><span>✓</span> Triplets sémantiques vérifiables</div>
+                  <div><span>✕</span> Pas de simple arborescence ouverte</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loading-overlay" style="display: none;">
+          <div class="loading-card">
+            <div class="radar-spinner"></div>
+            <h3 id="loading-title">Analyse systémique en cours...</h3>
+            <p id="loading-status">Interrogation de l'API DeepSeek (modèle DeepSeek V4 Flash)...</p>
+            <div class="loading-steps">
+              <div class="step-item active" id="step-1">1. Définition des 30+ concepts clés</div>
+              <div class="step-item" id="step-2">2. Tissage des propositions verbales orientées</div>
+              <div class="step-item" id="step-3">3. Fermeture du système & calcul des boucles</div>
+              <div class="step-item" id="step-4">4. Rendu interactif du graphe</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Inspector Drawer (Propositions viewer) -->
+      <aside class="inspector-drawer" id="inspector-drawer">
+        <div class="inspector-header">
+          <div>
+            <span class="inspector-badge" id="inspector-cat">Concept</span>
+            <h2 class="inspector-title" id="inspector-title">Détails du Concept</h2>
+          </div>
+          <button id="btn-close-inspector" class="btn-close">×</button>
+        </div>
+
+        <div class="inspector-body">
+          <div class="inspector-section">
+            <label class="section-label">Rôle systémique / Définition</label>
+            <p class="section-text" id="inspector-desc">-</p>
+          </div>
+
+          <div class="inspector-section">
+            <label class="section-label">Propositions sortantes (<span id="count-outgoing">0</span>)</label>
+            <div class="propositions-list" id="list-outgoing">
+              <!-- Outgoing propositions -->
+            </div>
+          </div>
+
+          <div class="inspector-section">
+            <label class="section-label">Propositions entrantes (<span id="count-incoming">0</span>)</label>
+            <div class="propositions-list" id="list-incoming">
+              <!-- Incoming propositions -->
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="modal-settings" style="display: none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Paramètres de Configuration</h3>
+          <button class="btn-close modal-close">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="setting-model">Modèle DeepSeek :</label>
+            <select id="setting-model" class="form-control">
+              <option value="deepseek-v4-flash" selected>deepseek-v4-flash (Demandé / Ultra-rapide)</option>
+              <option value="deepseek-chat">deepseek-chat (DeepSeek V3 Standard)</option>
+            </select>
+            <small class="form-hint">Le serveur effectue un repli automatique vers deepseek-chat si nécessaire.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="setting-min-nodes">Nombre minimum de concepts :</label>
+            <input type="number" id="setting-min-nodes" class="form-control" value="30" min="30" max="60" />
+            <small class="form-hint">Garanti au moins 30 concepts conformément à la demande.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="setting-api-key">Clé API DeepSeek :</label>
+            <input type="password" id="setting-api-key" class="form-control" value="" placeholder="sk-..." />
+            <small class="form-hint">Saisissez votre clé API DeepSeek (ou définissez la variable d'environnement DEEPSEEK_API_KEY côté serveur).</small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-primary modal-close" id="btn-save-settings">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal" id="modal-history" style="display: none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Historique des Cartes Conceptuelles</h3>
+          <button class="btn-close modal-close">×</button>
+        </div>
+        <div class="modal-body">
+          <div id="history-list" class="history-list">
+            <p class="empty-history">Aucune carte sauvegardée pour le moment.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="btn-clear-history">Vider l'historique</button>
+          <button class="btn-primary modal-close">Fermer</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="graph.js"></script>
+  <script src="export.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

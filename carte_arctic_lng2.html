@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carte Conceptuelle — Russie, Arctic, LNG-2</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-canvas: #ffffff;
+      --grid-dot: #cbd5e1;
+      --bg-panel: rgba(255, 255, 255, 0.96);
+      --border-ui: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --node-bg: #ffffff;
+      --node-border: #1e3a8a;
+      --node-shadow: rgba(15, 23, 42, 0.08);
+      --edge-blue: #1d4ed8;
+      --edge-red: #dc2626;
+      --pill-bg: #ffffff;
+      --pill-blue-border: #bfdbfe;
+      --pill-red-border: #fecaca;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+    }
+
+    body.dark {
+      --bg-page: #060b16;
+      --bg-canvas: #0b1221;
+      --grid-dot: #1e293b;
+      --bg-panel: rgba(15, 23, 42, 0.95);
+      --border-ui: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --node-bg: #111c33;
+      --node-border: #60a5fa;
+      --node-shadow: rgba(0, 0, 0, 0.45);
+      --edge-blue: #38bdf8;
+      --edge-red: #f87171;
+      --pill-bg: #0f172a;
+      --pill-blue-border: #1e40af;
+      --pill-red-border: #991b1b;
+      --accent: #38bdf8;
+      --accent-soft: #1e3a5f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Top Toolbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-ui);
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      padding: 6px 10px;
+      border: 1px solid var(--border-ui);
+      border-radius: 7px;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-size: 12.5px;
+      width: 190px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-group {
+      display: inline-flex;
+      border: 1px solid var(--border-ui);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    .btn, .btn-group button {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn {
+      border: 1px solid var(--border-ui);
+      border-radius: 7px;
+      background: var(--bg-canvas);
+    }
+
+    .btn:hover, .btn-group button:hover {
+      background: var(--accent-soft);
+    }
+
+    .btn-group button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-group button + button {
+      border-left: 1px solid var(--border-ui);
+    }
+
+    .dot-blue, .dot-red {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-blue { background: var(--edge-blue); }
+    .dot-red { background: var(--edge-red); }
+
+    /* Workspace */
+    .workspace {
+      position: relative;
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--grid-dot) 1.1px, transparent 1.1px);
+      background-size: 24px 24px;
+      cursor: grab;
+    }
+
+    .canvas-wrap.panning {
+      cursor: grabbing;
+    }
+
+    svg#map-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* SVG Elements */
+    .node-group {
+      cursor: move;
+      transition: opacity 0.2s;
+    }
+
+    .node-group.dimmed {
+      opacity: 0.18;
+    }
+
+    .node-rect {
+      fill: var(--node-bg);
+      stroke: var(--node-border);
+      stroke-width: 2.2px;
+      rx: 8px;
+      ry: 8px;
+      filter: drop-shadow(0 3px 6px var(--node-shadow));
+      transition: stroke-width 0.15s, filter 0.15s;
+    }
+
+    .node-group.central .node-rect {
+      stroke-width: 3.2px;
+      fill: var(--accent-soft);
+    }
+
+    .node-group.selected .node-rect {
+      stroke: #f59e0b;
+      stroke-width: 3.5px;
+      filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.45));
+    }
+
+    .node-label {
+      fill: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .node-group.central .node-label {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .edge-group {
+      transition: opacity 0.2s;
+    }
+
+    .edge-group.dimmed {
+      opacity: 0.1;
+    }
+
+    .edge-group.highlighted .edge-path {
+      stroke-width: 3.4px;
+    }
+
+    .edge-path {
+      fill: none;
+      stroke-width: 2px;
+      stroke-linecap: round;
+    }
+
+    .edge-path.blue { stroke: var(--edge-blue); }
+    .edge-path.red { stroke: var(--edge-red); }
+
+    .edge-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 14px;
+      cursor: pointer;
+    }
+
+    .pill-bg {
+      fill: var(--pill-bg);
+      stroke-width: 1.2px;
+      rx: 5px;
+      ry: 5px;
+      opacity: 0.96;
+    }
+
+    .pill-bg.blue { stroke: var(--pill-blue-border); }
+    .pill-bg.red { stroke: var(--pill-red-border); }
+
+    .pill-text {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .pill-text.blue { fill: var(--edge-blue); }
+    .pill-text.red { fill: var(--edge-red); }
+
+    /* Zoom floating bar */
+    .zoom-bar {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-ui);
+      border-radius: 10px;
+      box-shadow: 0 4px 14px var(--node-shadow);
+      z-index: 15;
+    }
+
+    .zoom-bar button {
+      border: 1px solid var(--border-ui);
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zoom-bar button:hover {
+      background: var(--accent-soft);
+    }
+
+    .zoom-pct {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .legend-bar {
+      position: absolute;
+      left: 16px;
+      top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 7px 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-ui);
+      border-radius: 9px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      box-shadow: 0 2px 10px var(--node-shadow);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Side Inspector Drawer */
+    .drawer {
+      width: 350px;
+      max-width: 90vw;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-ui);
+      display: flex;
+      flex-direction: column;
+      z-index: 18;
+      transition: transform 0.22s ease, width 0.22s ease;
+    }
+
+    .drawer.collapsed {
+      width: 0;
+      border-left: none;
+      overflow: hidden;
+    }
+
+    .drawer-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-ui);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .drawer-cat {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .drawer-close {
+      border: 1px solid var(--border-ui);
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .drawer-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      user-select: text;
+    }
+
+    .drawer-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .prop-section h3 {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .prop-card {
+      padding: 8px 10px;
+      border: 1px solid var(--border-ui);
+      border-radius: 8px;
+      background: var(--bg-canvas);
+      font-size: 12.5px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .prop-card:hover {
+      border-color: var(--accent);
+      transform: translateX(2px);
+    }
+
+    .prop-rel {
+      font-weight: 600;
+      margin: 0 4px;
+    }
+
+    .prop-rel.blue { color: var(--edge-blue); }
+    .prop-rel.red { color: var(--edge-red); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">32 CONCEPTS • 53 FLÈCHES</span>
+      <div>
+        <h1>Carte Conceptuelle : Russie, Arctic, LNG-2</h1>
+        <p>Concepts strictement identiques au tableau blanc • Explication sur chaque flèche</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="search-input" class="search-input" type="text" placeholder="Rechercher un concept..." />
+
+      <div class="btn-group" role="group" aria-label="Filtre de couleur des flèches">
+        <button id="filter-all" class="active">Toutes (53)</button>
+        <button id="filter-blue"><span class="dot-blue"></span>Bleues (40)</button>
+        <button id="filter-red"><span class="dot-red"></span>Rouges (13)</button>
+      </div>
+
+      <button id="btn-theme" class="btn" title="Basculer entre Tableau Blanc et Studio Sombre">☀️ Tableau blanc</button>
+      <button id="btn-reset-pos" class="btn" title="Réinitialiser la disposition fidèle au tableau blanc">↺ Disposition</button>
+      <button id="btn-export-png" class="btn">⬇ PNG</button>
+      <button id="btn-export-svg" class="btn">⬇ SVG</button>
+      <button id="btn-export-json" class="btn">⬇ JSON</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div id="canvas-wrap" class="canvas-wrap">
+      <div class="legend-bar">
+        <span class="legend-item"><span class="dot-blue"></span>Flux / Structure / Relations</span>
+        <span class="legend-item"><span class="dot-red"></span>Tensions / Dynamiques géopolitiques</span>
+        <span class="legend-item">Clic sur un concept : inspecter • Glisser : déplacer</span>
+      </div>
+
+      <svg id="map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2600 1620">
+        <defs>
+          <marker id="arrow-blue-end" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--edge-blue)" />
+          </marker>
+          <marker id="arrow-blue-start" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 10 1.2 L 1 5 L 10 8.8 z" fill="var(--edge-blue)" />
+          </marker>
+          <marker id="arrow-red-end" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--edge-red)" />
+          </marker>
+          <marker id="arrow-red-start" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 10 1.2 L 1 5 L 10 8.8 z" fill="var(--edge-red)" />
+          </marker>
+        </defs>
+        <g id="viewport">
+          <g id="edges-layer"></g>
+          <g id="nodes-layer"></g>
+          <g id="pills-layer"></g>
+        </g>
+      </svg>
+
+      <div class="zoom-bar">
+        <button id="zoom-out" title="Dézoomer">−</button>
+        <span id="zoom-pct" class="zoom-pct">100%</span>
+        <button id="zoom-in" title="Zoomer">+</button>
+        <button id="zoom-fit" title="Tout afficher">Recentrer</button>
+      </div>
+    </div>
+
+    <aside id="drawer" class="drawer collapsed">
+      <div class="drawer-header">
+        <div>
+          <h2 id="drawer-title" class="drawer-title">Concept</h2>
+          <span id="drawer-cat" class="drawer-cat">Catégorie</span>
+        </div>
+        <button id="drawer-close" class="drawer-close" title="Fermer">×</button>
+      </div>
+      <div class="drawer-body">
+        <p id="drawer-desc" class="drawer-desc"></p>
+        <div class="prop-section">
+          <h3>Propositions sortantes (<span id="out-count">0</span>)</h3>
+          <div id="out-list"></div>
+        </div>
+        <div class="prop-section">
+          <h3>Propositions entrantes (<span id="in-count">0</span>)</h3>
+          <div id="in-list"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const MAP_DATA = {
+      topic: "Russie, Arctic, LNG-2",
+      nodes: [
+        { id: "aide", label: "Aide", category: "Enjeu", description: "Soutien financier, diplomatique ou matériel apporté aux projets et acteurs visés par les pressions occidentales.", x: 430, y: 310 },
+        { id: "entreprises", label: "Entreprises Jap, Fr, chinoises", category: "Acteur", description: "Partenaires industriels et énergétiques japonais, français et chinois impliqués dans les projets GNL russes.", x: 960, y: 140 },
+        { id: "financement", label: "Financement", category: "Ressource", description: "Capitaux et crédits nécessaires à la construction et à l'exploitation des infrastructures gazières arctiques.", x: 960, y: 310 },
+        { id: "russie", label: "Russie", category: "Acteur", description: "État russe, acteur central pilotant la stratégie gazière arctique, les alliances (BRICS+, OPEP+) et la confrontation géopolitique.", x: 1420, y: 210 },
+        { id: "fin_monopoles", label: "Fin des monopoles", category: "Institution", description: "Ouverture réglementaire mettant fin au monopole exclusif de Gazprom sur les exportations de gaz et de GNL.", x: 2180, y: 140 },
+        { id: "usa", label: "USA", category: "Acteur", description: "États-Unis, moteur des sanctions extraterritoriales, des menaces commerciales et concurrent stratégique sur le marché du GNL.", x: 430, y: 560 },
+        { id: "brics", label: "BRICS+", category: "Institution", description: "Bloc géoéconomique élargi offrant des canaux financiers, commerciaux et diplomatiques alternatifs aux circuits occidentaux.", x: 1150, y: 400 },
+        { id: "yamal", label: "Yamal LNG", category: "Ressource", description: "Premier méga-projet de gaz naturel liquéfié en Arctique russe porté par Novatek, ayant servi de modèle à Arctic LNG-2.", x: 1710, y: 400 },
+        { id: "novatek", label: "Apparition de Novatek", category: "Acteur", description: "Émergence du producteur gazier indépendant Novatek suite à la fin des monopoles, promoteur de Yamal LNG et Arctic LNG-2.", x: 1960, y: 280 },
+        { id: "gazprom", label: "Gazprom", category: "Acteur", description: "Géant gazier public russe historique, pilier de la rente gazière et concurrencé par l'essor de Novatek.", x: 2060, y: 480 },
+        { id: "chine", label: "Chine", category: "Acteur", description: "Puissance partenaire et acheteuse clé assurant financement, débouchés et influence au sein des BRICS+ et via ses majors.", x: 940, y: 560 },
+        { id: "tension_terr", label: "Tension territoriale", category: "Tension", description: "Rivalités géopolitiques autour des zones stratégiques et passages maritimes (dont le canal de Panama).", x: 700, y: 650 },
+        { id: "arctic_lng2", label: "Russie, Arctic, LNG-2", category: "Ressource", description: "Projet stratégique russe de liquéfaction de gaz naturel en Arctique, cœur des enjeux de sanctions et de contournement.", x: 1420, y: 520, isCentral: true },
+        { id: "opep", label: "OPEP+", category: "Institution", description: "Coalition élargie de pays producteurs d'hydrocarbures coordonnant les stratégies énergétiques avec la Russie et les EAU.", x: 1800, y: 610 },
+        { id: "panama", label: "Panama", category: "Espace", description: "Nœud maritime stratégique et juridiction d'immatriculation utilisée pour des sociétés écrans et pavillons de complaisance.", x: 670, y: 830 },
+        { id: "eau", label: "EAU", category: "Espace", description: "Émirats arabes unis, plateforme financière et logistique clé abritant des sociétés écrans et membre de l'OPEP+.", x: 900, y: 760 },
+        { id: "cnpc", label: "CNPC / CNOOC", category: "Acteur", description: "Compagnies pétrolières et gazières publiques chinoises associées aux projets arctiques et au transport maritime.", x: 1180, y: 710 },
+        { id: "predominance", label: "Prédominance au sein des Ressources naturelles", category: "Enjeu", description: "Contrôle et poids dominant sur les réserves et flux d'hydrocarbures mondiaux.", x: 2080, y: 740 },
+        { id: "menace", label: "Menace", category: "Tension", description: "Avertissements politiques, économiques et mesures coercitives brandis pour dissuader les partenaires de la Russie.", x: 200, y: 880 },
+        { id: "sanctions", label: "Sanctions", category: "Tension", description: "Mesures restrictives financières, technologiques et commerciales visant à bloquer Arctic LNG-2 et l'économie russe.", x: 450, y: 880 },
+        { id: "societes_ecran", label: "Sociétés écran", category: "Institution", description: "Entités juridiques opaques domiciliées notamment au Panama et aux EAU pour masquer les bénéficiaires réels.", x: 850, y: 980 },
+        { id: "flottes_fantome", label: "Flottes fantôme", category: "Ressource", description: "Navires méthaniers et pétroliers opérant hors des circuits d'assurance et de suivi occidentaux pour transporter le gaz russe.", x: 1190, y: 955 },
+        { id: "itech", label: "I tech", category: "Enjeu", description: "Technologies critiques de liquéfaction, équipements industriels de pointe et savoir-faire d'ingénierie gazière.", x: 1410, y: 860 },
+        { id: "qatar", label: "Qatar", category: "Acteur", description: "Exportateur majeur de GNL, acteur central de l'offre mondiale et concurrent direct sur le marché du gaz.", x: 1620, y: 970 },
+        { id: "concurrence_gaz", label: "Concurrence sur le marché du gaz", category: "Enjeu", description: "Rivalité commerciale et géopolitique pour les parts de marché mondiales du gaz naturel et du GNL.", x: 1910, y: 1010 },
+        { id: "guerre_ukraine", label: "Guerre en Ukraine", category: "Tension", description: "Conflit armé majeur déclenchant la rupture énergétique avec l'Europe et le durcissement des sanctions.", x: 2280, y: 950 },
+        { id: "asphyxie", label: "Asphyxie éco et pol", category: "Tension", description: "Étouffement économique et isolement politique recherchés par les sanctions et répercutés sur l'équilibre énergétique.", x: 450, y: 1110 },
+        { id: "contournement", label: "Contournement sanction", category: "Enjeu", description: "Ensemble des dispositifs financiers, juridiques, maritimes et technologiques déployés pour déjouer les sanctions.", x: 1000, y: 1180 },
+        { id: "dep_tech", label: "Dépendance tech", category: "Tension", description: "Vulnérabilité industrielle liée au besoin d'équipements et de licences technologiques occidentaux.", x: 1410, y: 1060 },
+        { id: "linde", label: "Linde", category: "Acteur", description: "Groupe industriel d'ingénierie fournissant des technologies critiques de liquéfaction gazière.", x: 1280, y: 1240 },
+        { id: "total", label: "Total", category: "Acteur", description: "Major énergétique française historiquement actionnaire et partenaire technologique des projets GNL arctiques.", x: 1540, y: 1240 },
+        { id: "guerre_froide", label: "Suite Guerre Froide", category: "Tension", description: "Héritage structurel de la rivalité Est-Ouest entre États-Unis et Russie structurant encore les rapports de force.", x: 2230, y: 1250 }
+      ],
+      edges: [
+        { id: "e1", source: "entreprises", target: "financement", label: "apportent du", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e2", source: "sanctions", target: "entreprises", label: "dissuadent / bloquent les", direction: "to", color: "blue", cubic: [-520, -680, -760, -110], labelT: 0.44 },
+        { id: "e3", source: "aide", target: "financement", label: "complète / conditionne le", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e4", source: "usa", target: "aide", label: "s'opposent à (contre)", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e5", source: "chine", target: "aide", label: "soutient", direction: "to", color: "red", curve: -30, labelT: 0.52 },
+        { id: "e6", source: "chine", target: "financement", label: "assure le", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e7", source: "sanctions", target: "financement", label: "freinent / coupent le", direction: "both", color: "blue", curve: -120, labelT: 0.5 },
+        { id: "e8", source: "usa", target: "sanctions", label: "imposent des", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e9", source: "usa", target: "menace", label: "brandissent la", direction: "to", color: "red", curve: 45, labelT: 0.52 },
+        { id: "e10", source: "menace", target: "sanctions", label: "débouche sur des", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e11", source: "sanctions", target: "asphyxie", label: "visent / provoquent", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e12", source: "sanctions", target: "contournement", label: "suscitent le", direction: "to", color: "blue", curve: 45, labelT: 0.48 },
+        { id: "e13", source: "tension_terr", target: "usa", label: "alimente la rivalité avec les", direction: "to", color: "red", curve: 0, labelT: 0.48 },
+        { id: "e14", source: "chine", target: "tension_terr", label: "attise / subit", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e15", source: "tension_terr", target: "panama", label: "enjeu maritime (Panama)", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e16", source: "panama", target: "societes_ecran", label: "héberge des", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e17", source: "eau", target: "societes_ecran", label: "abritent des", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e18", source: "societes_ecran", target: "flottes_fantome", label: "opèrent / dissimulent les", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e19", source: "flottes_fantome", target: "contournement", label: "permettent le", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e20", source: "cnpc", target: "flottes_fantome", label: "recourent aux", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e21", source: "chine", target: "cnpc", label: "pilote / contrôle", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e22", source: "chine", target: "brics", label: "influence / contrôle", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e23", source: "brics", target: "contournement", label: "facilitent le", direction: "both", color: "red", curve: 145, labelT: 0.36 },
+        { id: "e24", source: "russie", target: "brics", label: "s'appuie sur les", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e25", source: "russie", target: "arctic_lng2", label: "pilote le projet", direction: "to", color: "red", curve: 0, labelT: 0.5 },
+        { id: "e26", source: "russie", target: "novatek", label: "contrôle", direction: "to", color: "blue", curve: -35, labelT: 0.5 },
+        { id: "e27", source: "russie", target: "gazprom", label: "s'appuie sur", direction: "to", color: "red", curve: -25, labelT: 0.36 },
+        { id: "e28", source: "russie", target: "opep", label: "coopère au sein de l'", direction: "to", color: "red", curve: 135, labelT: 0.72 },
+        { id: "e29", source: "fin_monopoles", target: "novatek", label: "permet (fin monopole Gazprom)", direction: "to", color: "blue", curve: -35, labelT: 0.5 },
+        { id: "e30", source: "novatek", target: "yamal", label: "crée / lance", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e31", source: "novatek", target: "gazprom", label: "concurrence / brise le monopole de", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e32", source: "novatek", target: "cnpc", label: "s'associe avec", direction: "to", color: "blue", curve: -185, labelT: 0.52 },
+        { id: "e33", source: "yamal", target: "arctic_lng2", label: "préfigure / sert de modèle à", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e34", source: "arctic_lng2", target: "itech", label: "dépend de", direction: "both", color: "red", curve: 0, labelT: 0.5 },
+        { id: "e35", source: "contournement", target: "itech", label: "vise l'accès à", direction: "both", color: "red", curve: 25, labelT: 0.5 },
+        { id: "e36", source: "itech", target: "dep_tech", label: "engendre une", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e37", source: "dep_tech", target: "linde", label: "vis-à-vis de", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e38", source: "dep_tech", target: "total", label: "vis-à-vis de", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e39", source: "itech", target: "concurrence_gaz", label: "conditionne la", direction: "both", color: "blue", curve: -115, labelT: 0.5 },
+        { id: "e40", source: "arctic_lng2", target: "concurrence_gaz", label: "intensifie la", direction: "to", color: "red", curve: -90, labelT: 0.54 },
+        { id: "e41", source: "opep", target: "eau", label: "inclut / coordonne", direction: "to", color: "blue", curve: -185, labelT: 0.54 },
+        { id: "e42", source: "qatar", target: "opep", label: "interagit avec l'", direction: "to", color: "red", curve: -65, labelT: 0.52 },
+        { id: "e43", source: "qatar", target: "concurrence_gaz", label: "acteur majeur de la", direction: "both", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e44", source: "predominance", target: "gazprom", label: "renforce la puissance de", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e45", source: "predominance", target: "concurrence_gaz", label: "façonne la", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e46", source: "arctic_lng2", target: "predominance", label: "consolide la", direction: "to", color: "red", curve: 105, labelT: 0.52 },
+        { id: "e47", source: "guerre_ukraine", target: "guerre_froide", label: "s'inscrit dans la", direction: "both", color: "blue", curve: -45, labelT: 0.5 },
+        { id: "e48", source: "guerre_ukraine", target: "concurrence_gaz", label: "bouleverse la", direction: "to", color: "blue", curve: -75, labelT: 0.48 },
+        { id: "e49", source: "guerre_froide", target: "concurrence_gaz", label: "structure la", direction: "to", color: "blue", curve: 0, labelT: 0.5 },
+        { id: "e50", source: "asphyxie", target: "concurrence_gaz", label: "reconfigure la", direction: "to", color: "blue", curve: 600, labelT: 0.44 },
+        { id: "e51", source: "usa", target: "guerre_froide", label: "rivalité héritée de la", direction: "both", color: "red", cubic: [-680, 980, -240, 520], labelT: 0.5 },
+        { id: "e52", source: "guerre_froide", target: "russie", label: "nourrit la confrontation avec la", direction: "both", color: "red", cubic: [440, -160, 1280, -340], labelT: 0.5 },
+        { id: "e53", source: "usa", target: "concurrence_gaz", label: "utilisent le levier énergétique dans la", direction: "to", color: "red", cubic: [-680, 960, -140, 620], labelT: 0.72 }
+      ]
+    };
+
+    const INITIAL_POSITIONS = {};
+    MAP_DATA.nodes.forEach(n => {
+      INITIAL_POSITIONS[n.id] = { x: n.x, y: n.y };
+    });
+
+    // State
+    let selectedNodeId = null;
+    let colorFilter = "all"; // all | blue | red
+    let searchQuery = "";
+    let pan = { x: 0, y: 0, scale: 1 };
+    let isPanning = false;
+    let panStart = { x: 0, y: 0 };
+    let draggingNode = null;
+    let dragOffset = { x: 0, y: 0 };
+
+    const svg = document.getElementById("map-svg");
+    const viewport = document.getElementById("viewport");
+    const edgesLayer = document.getElementById("edges-layer");
+    const nodesLayer = document.getElementById("nodes-layer");
+    const pillsLayer = document.getElementById("pills-layer");
+    const canvasWrap = document.getElementById("canvas-wrap");
+    const drawer = document.getElementById("drawer");
+
+    // Precompute wrapped multi-line labels for long concepts
+    function wrapTextLines(text, maxChars = 22) {
+      if (text.length <= maxChars) return [text];
+      const words = text.split(" ");
+      const lines = [];
+      let curr = "";
+      for (const w of words) {
+        if ((curr + " " + w).trim().length > maxChars && curr) {
+          lines.push(curr);
+          curr = w;
+        } else {
+          curr = (curr + " " + w).trim();
+        }
+      }
+      if (curr) lines.push(curr);
+      return lines;
+    }
+
+    function computeNodeBoxes() {
+      for (const n of MAP_DATA.nodes) {
+        n.lines = wrapTextLines(n.label, n.isCentral ? 24 : 20);
+        const longest = Math.max(...n.lines.map(l => l.length));
+        const charW = n.isCentral ? 9.5 : 8.4;
+        n.w = Math.max(88, Math.round(longest * charW + 30));
+        n.h = Math.max(42, n.lines.length * 19 + 20);
+      }
+    }
+
+    function getNodeMap() {
+      const m = {};
+      for (const n of MAP_DATA.nodes) m[n.id] = n;
+      return m;
+    }
+
+    // Clip a ray from box center (nx, ny) toward point (px, py) to the box boundary (+ pad)
+    function clipToBox(node, towardX, towardY, pad = 4) {
+      const dx = towardX - node.x;
+      const dy = towardY - node.y;
+      if (Math.abs(dx) < 1e-4 && Math.abs(dy) < 1e-4) {
+        return { x: node.x, y: node.y };
+      }
+      const hw = node.w / 2 + pad;
+      const hh = node.h / 2 + pad;
+      const tx = Math.abs(dx) > 1e-6 ? hw / Math.abs(dx) : Infinity;
+      const ty = Math.abs(dy) > 1e-6 ? hh / Math.abs(dy) : Infinity;
+      const t = Math.min(tx, ty);
+      return {
+        x: node.x + dx * t,
+        y: node.y + dy * t
+      };
+    }
+
+    function getEdgeGeometry(edge, nodeMap) {
+      const src = nodeMap[edge.source];
+      const tgt = nodeMap[edge.target];
+
+      if (edge.cubic) {
+        const [dx1, dy1, dx2, dy2] = edge.cubic;
+        const c1 = { x: src.x + dx1, y: src.y + dy1 };
+        const c2 = { x: tgt.x + dx2, y: tgt.y + dy2 };
+        const p0 = clipToBox(src, c1.x, c1.y, 4);
+        const p3 = clipToBox(tgt, c2.x, c2.y, 5);
+        const t = edge.labelT ?? 0.5;
+        const mt = 1 - t;
+        const lx = mt*mt*mt*p0.x + 3*mt*mt*t*c1.x + 3*mt*t*t*c2.x + t*t*t*p3.x;
+        const ly = mt*mt*mt*p0.y + 3*mt*mt*t*c1.y + 3*mt*t*t*c2.y + t*t*t*p3.y;
+        return {
+          d: `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${p3.x.toFixed(1)} ${p3.y.toFixed(1)}`,
+          lx,
+          ly
+        };
+      }
+
+      const dx = tgt.x - src.x;
+      const dy = tgt.y - src.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const curve = edge.curve || 0;
+      const mx = (src.x + tgt.x) / 2 + nx * curve;
+      const my = (src.y + tgt.y) / 2 + ny * curve;
+
+      const p0 = clipToBox(src, mx, my, 4);
+      const p2 = clipToBox(tgt, mx, my, 5);
+
+      const t = edge.labelT ?? 0.5;
+      const mt = 1 - t;
+      const lx = mt*mt*p0.x + 2*mt*t*mx + t*t*p2.x;
+      const ly = mt*mt*p0.y + 2*mt*t*my + t*t*p2.y;
+
+      return {
+        d: `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
+        lx,
+        ly
+      };
+    }
+
+    function isEdgeVisible(edge) {
+      if (colorFilter !== "all" && edge.color !== colorFilter) return false;
+      return true;
+    }
+
+    function render() {
+      const nodeMap = getNodeMap();
+      edgesLayer.innerHTML = "";
+      nodesLayer.innerHTML = "";
+      pillsLayer.innerHTML = "";
+
+      const connectedNodeIds = new Set();
+      const connectedEdgeIds = new Set();
+
+      if (selectedNodeId) {
+        connectedNodeIds.add(selectedNodeId);
+        for (const e of MAP_DATA.edges) {
+          if (!isEdgeVisible(e)) continue;
+          if (e.source === selectedNodeId || e.target === selectedNodeId) {
+            connectedEdgeIds.add(e.id);
+            connectedNodeIds.add(e.source);
+            connectedNodeIds.add(e.target);
+          }
+        }
+      }
+
+      const q = searchQuery.trim().toLowerCase();
+      const matchedIds = new Set();
+      if (q) {
+        for (const n of MAP_DATA.nodes) {
+          if (n.label.toLowerCase().includes(q)) matchedIds.add(n.id);
+        }
+      }
+
+      // Render edges & pills
+      for (const edge of MAP_DATA.edges) {
+        if (!isEdgeVisible(edge)) continue;
+
+        const geom = getEdgeGeometry(edge, nodeMap);
+        const isDimmed = selectedNodeId && !connectedEdgeIds.has(edge.id);
+        const isHighlighted = selectedNodeId && connectedEdgeIds.has(edge.id);
+
+        const gEdge = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        gEdge.setAttribute("class", `edge-group${isDimmed ? " dimmed" : ""}${isHighlighted ? " highlighted" : ""}`);
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", geom.d);
+        path.setAttribute("class", `edge-path ${edge.color}`);
+        path.setAttribute("marker-end", `url(#arrow-${edge.color}-end)`);
+        if (edge.direction === "both") {
+          path.setAttribute("marker-start", `url(#arrow-${edge.color}-start)`);
+        }
+
+        const hit = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        hit.setAttribute("d", geom.d);
+        hit.setAttribute("class", "edge-hit");
+        hit.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          selectNode(edge.source);
+        });
+
+        gEdge.appendChild(path);
+        gEdge.appendChild(hit);
+        edgesLayer.appendChild(gEdge);
+
+        // Explanation Pill
+        const gPill = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        gPill.setAttribute("class", `edge-group${isDimmed ? " dimmed" : ""}`);
+        const pw = Math.max(48, Math.round(edge.label.length * 6.0 + 14));
+        const ph = 20;
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", (geom.lx - pw / 2).toFixed(1));
+        rect.setAttribute("y", (geom.ly - ph / 2).toFixed(1));
+        rect.setAttribute("width", pw);
+        rect.setAttribute("height", ph);
+        rect.setAttribute("class", `pill-bg ${edge.color}`);
+
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", geom.lx.toFixed(1));
+        txt.setAttribute("y", geom.ly.toFixed(1));
+        txt.setAttribute("class", `pill-text ${edge.color}`);
+        txt.textContent = edge.label;
+
+        gPill.appendChild(rect);
+        gPill.appendChild(txt);
+        pillsLayer.appendChild(gPill);
+      }
+
+      // Render nodes
+      for (const n of MAP_DATA.nodes) {
+        let isDimmed = false;
+        if (selectedNodeId && !connectedNodeIds.has(n.id)) isDimmed = true;
+        if (q && !matchedIds.has(n.id)) isDimmed = true;
+
+        const gNode = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        let cls = "node-group";
+        if (n.isCentral) cls += " central";
+        if (n.id === selectedNodeId) cls += " selected";
+        if (isDimmed) cls += " dimmed";
+        gNode.setAttribute("class", cls);
+        gNode.setAttribute("data-id", n.id);
+
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", (n.x - n.w / 2).toFixed(1));
+        rect.setAttribute("y", (n.y - n.h / 2).toFixed(1));
+        rect.setAttribute("width", n.w);
+        rect.setAttribute("height", n.h);
+        rect.setAttribute("class", "node-rect");
+        gNode.appendChild(rect);
+
+        const lineHeight = 19;
+        const startY = n.y - ((n.lines.length - 1) * lineHeight) / 2;
+        n.lines.forEach((line, idx) => {
+          const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          text.setAttribute("x", n.x.toFixed(1));
+          text.setAttribute("y", (startY + idx * lineHeight).toFixed(1));
+          text.setAttribute("class", "node-label");
+          text.textContent = line;
+          gNode.appendChild(text);
+        });
+
+        gNode.addEventListener("mousedown", (ev) => startDragNode(ev, n));
+        gNode.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (!gNode.dataset.moved) {
+            selectNode(n.id);
+          }
+          delete gNode.dataset.moved;
+        });
+
+        nodesLayer.appendChild(gNode);
+      }
+
+      applyViewportTransform();
+    }
+
+    function clientToSvg(clientX, clientY) {
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return { x: 0, y: 0 };
+      const p = pt.matrixTransform(ctm.inverse());
+      return {
+        x: (p.x - pan.x) / pan.scale,
+        y: (p.y - pan.y) / pan.scale
+      };
+    }
+
+    function startDragNode(ev, node) {
+      if (ev.button !== 0) return;
+      ev.stopPropagation();
+      const pt = clientToSvg(ev.clientX, ev.clientY);
+      draggingNode = node;
+      dragOffset.x = pt.x - node.x;
+      dragOffset.y = pt.y - node.y;
+      dragOffset.startX = ev.clientX;
+      dragOffset.startY = ev.clientY;
+    }
+
+    window.addEventListener("mousemove", (ev) => {
+      if (draggingNode) {
+        const dist = Math.hypot(ev.clientX - dragOffset.startX, ev.clientY - dragOffset.startY);
+        if (dist > 3) {
+          const el = nodesLayer.querySelector(`[data-id="${draggingNode.id}"]`);
+          if (el) el.dataset.moved = "1";
+        }
+        const pt = clientToSvg(ev.clientX, ev.clientY);
+        draggingNode.x = Math.round(pt.x - dragOffset.x);
+        draggingNode.y = Math.round(pt.y - dragOffset.y);
+        render();
+      } else if (isPanning) {
+        const rect = svg.getBoundingClientRect();
+        const scaleX = 2600 / rect.width;
+        const scaleY = 1620 / rect.height;
+        const s = Math.max(scaleX, scaleY);
+        pan.x += (ev.clientX - panStart.x) * s;
+        pan.y += (ev.clientY - panStart.y) * s;
+        panStart.x = ev.clientX;
+        panStart.y = ev.clientY;
+        applyViewportTransform();
+      }
+    });
+
+    window.addEventListener("mouseup", () => {
+      draggingNode = null;
+      isPanning = false;
+      canvasWrap.classList.remove("panning");
+    });
+
+    canvasWrap.addEventListener("mousedown", (ev) => {
+      if (ev.button !== 0) return;
+      isPanning = true;
+      panStart.x = ev.clientX;
+      panStart.y = ev.clientY;
+      canvasWrap.classList.add("panning");
+    });
+
+    canvasWrap.addEventListener("click", () => {
+      if (!isPanning && selectedNodeId) {
+        selectedNodeId = null;
+        drawer.classList.add("collapsed");
+        render();
+      }
+    });
+
+    canvasWrap.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      const factor = ev.deltaY < 0 ? 1.1 : 0.9;
+      zoomAt(factor, ev.clientX, ev.clientY);
+    }, { passive: false });
+
+    function zoomAt(factor, clientX, clientY) {
+      const nextScale = Math.min(3.5, Math.max(0.35, pan.scale * factor));
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const svgPt = pt.matrixTransform(svg.getScreenCTM().inverse());
+      pan.x = svgPt.x - (svgPt.x - pan.x) * (nextScale / pan.scale);
+      pan.y = svgPt.y - (svgPt.y - pan.y) * (nextScale / pan.scale);
+      pan.scale = nextScale;
+      applyViewportTransform();
+    }
+
+    function applyViewportTransform() {
+      viewport.setAttribute("transform", `translate(${pan.x.toFixed(1)}, ${pan.y.toFixed(1)}) scale(${pan.scale.toFixed(4)})`);
+      document.getElementById("zoom-pct").textContent = `${Math.round(pan.scale * 100)}%`;
+    }
+
+    function selectNode(nodeId) {
+      selectedNodeId = nodeId;
+      const nodeMap = getNodeMap();
+      const node = nodeMap[nodeId];
+      if (!node) return;
+
+      document.getElementById("drawer-title").textContent = node.label;
+      document.getElementById("drawer-cat").textContent = node.category;
+      document.getElementById("drawer-desc").textContent = node.description;
+
+      const outgoing = MAP_DATA.edges.filter(e => e.source === nodeId || (e.direction === "both" && e.target === nodeId));
+      const incoming = MAP_DATA.edges.filter(e => e.target === nodeId || (e.direction === "both" && e.source === nodeId));
+
+      const outList = document.getElementById("out-list");
+      const inList = document.getElementById("in-list");
+      outList.innerHTML = "";
+      inList.innerHTML = "";
+      document.getElementById("out-count").textContent = outgoing.length;
+      document.getElementById("in-count").textContent = incoming.length;
+
+      outgoing.forEach(e => {
+        const otherId = e.source === nodeId ? e.target : e.source;
+        const other = nodeMap[otherId];
+        const card = document.createElement("div");
+        card.className = "prop-card";
+        const arrow = e.direction === "both" ? "⇄" : "→";
+        card.innerHTML = `<strong>${node.label}</strong> <span class="prop-rel ${e.color}">${arrow} ${e.label} ${arrow}</span> <strong>${other.label}</strong>`;
+        card.addEventListener("click", () => selectNode(otherId));
+        outList.appendChild(card);
+      });
+
+      incoming.forEach(e => {
+        const otherId = e.target === nodeId ? e.source : e.target;
+        const other = nodeMap[otherId];
+        const card = document.createElement("div");
+        card.className = "prop-card";
+        const arrow = e.direction === "both" ? "⇄" : "→";
+        card.innerHTML = `<strong>${other.label}</strong> <span class="prop-rel ${e.color}">${arrow} ${e.label} ${arrow}</span> <strong>${node.label}</strong>`;
+        card.addEventListener("click", () => selectNode(otherId));
+        inList.appendChild(card);
+      });
+
+      drawer.classList.remove("collapsed");
+      render();
+    }
+
+    // Controls
+    document.getElementById("drawer-close").addEventListener("click", () => {
+      selectedNodeId = null;
+      drawer.classList.add("collapsed");
+      render();
+    });
+
+    document.getElementById("zoom-in").addEventListener("click", () => {
+      const r = canvasWrap.getBoundingClientRect();
+      zoomAt(1.2, r.left + r.width / 2, r.top + r.height / 2);
+    });
+
+    document.getElementById("zoom-out").addEventListener("click", () => {
+      const r = canvasWrap.getBoundingClientRect();
+      zoomAt(0.83, r.left + r.width / 2, r.top + r.height / 2);
+    });
+
+    document.getElementById("zoom-fit").addEventListener("click", () => {
+      pan = { x: 0, y: 0, scale: 1 };
+      applyViewportTransform();
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    function setFilter(f, btnId) {
+      colorFilter = f;
+      ["filter-all", "filter-blue", "filter-red"].forEach(id => {
+        document.getElementById(id).classList.toggle("active", id === btnId);
+      });
+      render();
+    }
+    document.getElementById("filter-all").addEventListener("click", () => setFilter("all", "filter-all"));
+    document.getElementById("filter-blue").addEventListener("click", () => setFilter("blue", "filter-blue"));
+    document.getElementById("filter-red").addEventListener("click", () => setFilter("red", "filter-red"));
+
+    document.getElementById("btn-theme").addEventListener("click", (e) => {
+      const dark = document.body.classList.toggle("dark");
+      e.target.textContent = dark ? "🌙 Studio sombre" : "☀️ Tableau blanc";
+    });
+
+    document.getElementById("btn-reset-pos").addEventListener("click", () => {
+      MAP_DATA.nodes.forEach(n => {
+        n.x = INITIAL_POSITIONS[n.id].x;
+        n.y = INITIAL_POSITIONS[n.id].y;
+      });
+      pan = { x: 0, y: 0, scale: 1 };
+      render();
+    });
+
+    function buildStandaloneSvgString() {
+      const isDark = document.body.classList.contains("dark");
+      const clone = svg.cloneNode(true);
+      clone.setAttribute("width", "2600");
+      clone.setAttribute("height", "1620");
+      const vp = clone.querySelector("#viewport");
+      vp.setAttribute("transform", "translate(0, 0) scale(1)");
+
+      const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+      style.textContent = `
+        text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+        .node-rect { fill: ${isDark ? "#111c33" : "#ffffff"}; stroke: ${isDark ? "#60a5fa" : "#1e3a8a"}; stroke-width: 2.2px; rx: 8px; ry: 8px; }
+        .node-group.central .node-rect { stroke-width: 3.2px; fill: ${isDark ? "#1e3a5f" : "#dbeafe"}; }
+        .node-label { fill: ${isDark ? "#f8fafc" : "#0f172a"}; font-size: 14px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+        .node-group.central .node-label { font-size: 16px; font-weight: 800; }
+        .edge-path { fill: none; stroke-width: 2px; stroke-linecap: round; }
+        .edge-path.blue { stroke: ${isDark ? "#38bdf8" : "#1d4ed8"}; }
+        .edge-path.red { stroke: ${isDark ? "#f87171" : "#dc2626"}; }
+        .edge-hit { display: none; }
+        .pill-bg { fill: ${isDark ? "#0f172a" : "#ffffff"}; stroke-width: 1.2px; rx: 5px; ry: 5px; }
+        .pill-bg.blue { stroke: ${isDark ? "#1e40af" : "#bfdbfe"}; }
+        .pill-bg.red { stroke: ${isDark ? "#991b1b" : "#fecaca"}; }
+        .pill-text { font-size: 10.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+        .pill-text.blue { fill: ${isDark ? "#38bdf8" : "#1d4ed8"}; }
+        .pill-text.red { fill: ${isDark ? "#f87171" : "#dc2626"}; }
+      `;
+      clone.insertBefore(style, clone.firstChild);
+
+      const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      bg.setAttribute("width", "2600");
+      bg.setAttribute("height", "1620");
+      bg.setAttribute("fill", isDark ? "#0b1221" : "#ffffff");
+      clone.insertBefore(bg, clone.firstChild.nextSibling);
+
+      let xml = new XMLSerializer().serializeToString(clone);
+      xml = xml
+        .replace(/var\(--edge-blue\)/g, isDark ? "#38bdf8" : "#1d4ed8")
+        .replace(/var\(--edge-red\)/g, isDark ? "#f87171" : "#dc2626");
+      return xml;
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 150);
+    }
+
+    document.getElementById("btn-export-svg").addEventListener("click", () => {
+      const xml = buildStandaloneSvgString();
+      triggerDownload(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }), "carte_conceptuelle_arctic_lng2.svg");
+    });
+
+    document.getElementById("btn-export-png").addEventListener("click", () => {
+      const xml = buildStandaloneSvgString();
+      const img = new Image();
+      const svgBlob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 3900;
+        canvas.height = 2430;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((pngBlob) => {
+          if (pngBlob) triggerDownload(pngBlob, "carte_conceptuelle_arctic_lng2.png");
+        }, "image/png");
+      };
+      img.src = url;
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const jsonStr = JSON.stringify(MAP_DATA, null, 2);
+      triggerDownload(new Blob([jsonStr], { type: "application/json;charset=utf-8" }), "carte_arctic_lng2.json");
+    });
+
+    // Init
+    computeNodeBoxes();
+    render();
+  </script>
+</body>
+</html>
